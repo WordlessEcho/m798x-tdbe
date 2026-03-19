@@ -36,6 +36,8 @@ jobs:
           
           cp -f defconfig/mt7987_mt7992.config .config
           echo "✅ Successfully loaded defconfig/mt7987_mt7992.config"
+
+          echo "CONFIG_PACKAGE_kmod-nft-fullcone=y" >> .config
           
           # 执行 make defconfig 以确保配置完整并处理依赖
           make defconfig 
@@ -50,6 +52,11 @@ jobs:
           # -j$(nproc) 使用所有可用 CPU 核心
           # V=s 输出详细日志以便排查错误
           make -j$(nproc) V=s
+
+      - name: Find fullcone package
+        run: |
+          find bin/targets/mediatek/filogic -name '*fullcone*'
+
       - name: Create a release
         uses: softprops/action-gh-release@v2
         with:
@@ -57,6 +64,7 @@ jobs:
           tag_name: ${{ github.ref_name }}-${{ github.run_number }}
           files: |
             bin/targets/mediatek/filogic/*
+            bin/targets/mediatek/filogic/kmods/kmod-nft-fullcone*.ipk
           draft: true
 
 
